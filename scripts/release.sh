@@ -90,7 +90,7 @@ done
 codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" --entitlements "$APP_ENTITLEMENTS" "$APP_PATH"
 
 step "앱 서명·권한·리소스 검증"
-for f in stage.html stage.css stage.js stage-logic.js flowers.js img/sheet.png img/flowers/spring-1.png img/flowers/summer-1.png \
+for f in stage.html stage.css stage.js stage-logic.js flowers.js desk-clocks.js img/sheet.png img/flowers/spring-1.png img/flowers/summer-1.png \
          img/scenery-spring.png img/scenery-summer.png img/scenery-autumn.png img/scenery-winter.png; do
   [[ -f "$APP_PATH/Contents/Resources/stage/$f" ]] || fail "무대 리소스 누락: $f"
 done

@@ -10,7 +10,8 @@
   // 별·달·해는 하늘에 있어 덮개를 받지 않는다. 마스코트는 캔버스 위 DOM이라 밤에도 밝다.
   // fireX·fireY는 풍경 그림에서 모닥불 불꽃 밑동의 가로·세로 비율, ground는 마스코트가 서는 땅 높이(아래에서) 비율이다.
   var MASCOT = { cellW: 38.5, fireX: 0.2755, fireY: 0.824, bgAspect: 594 / 96, ground: 0.1 };
-  // 시계는 풍경 그림에서 텐트 왼쪽 빈자리(텐트 왼쪽 끝이 84/594)의 가운데에 선다. w는 시계 폭(px)이다.
+  // 시계는 풍경 그림에서 텐트 왼쪽 빈자리(텐트 왼쪽 끝이 84/594)의 가운데에 선다. w는 회중시계 폭(px)이고,
+  // 탁상시계 폭은 desk-clocks.js가 정한다(가장 넓어도 38px라 텐트에 닿지 않는다).
   var CLOCK = { x: 42 / 594, w: 30 };
 
   // 시간대마다: 하늘색(위·가운데·지평선), 해나 달(풍경 그림 기준 위치), 구름 색,
@@ -508,25 +509,52 @@
     };
   })();
 
-  // --- 시계: 텐트 왼쪽 땅에 선 회중시계. 바늘은 이 Mac의 지금 시각이고, 야광은 무대의 시간대(밤)를 따른다.
-  // 잠자기에서 깨어난 뒤에도 금방 맞도록 몇 초마다 확인하고 분이 바뀔 때만 옮긴다.
+  // --- 시계: 텐트 왼쪽 땅에 선 회중시계 또는 탁상시계(desk-clocks.js). 바늘·숫자는 이 Mac의 지금 시각이고,
+  // 야광·백라이트는 무대의 시간대(밤)를 따른다. 잠자기에서 깨어난 뒤에도 금방 맞도록 몇 초마다 확인하고 분이 바뀔 때만 옮긴다.
   var clock = (function () {
-    var el = $("stage-clock"), shown = "";
-    // 시계는 풍경 그림에 맞춰 자리와 땅 높이만 따라간다.
+    var pocket = $("stage-clock"), desk = $("desk-clock"), DESK = window.StageDeskClocks || {};
+    var style = "pocket", shown = "";
+    function current() { return style === "pocket" ? pocket : desk; }
+    // 시계는 풍경 그림에 맞춰 자리와 땅 높이만 따라간다. 모양마다 폭이 달라도 같은 자리 가운데에 선다.
     function place() {
-      var bg = stageArt.bgSize();
-      el.style.left = Math.round(CLOCK.x * bg.w - CLOCK.w / 2) + "px";
+      var bg = stageArt.bgSize(), el = current(), w = style === "pocket" ? CLOCK.w : DESK[style].w;
+      el.style.left = Math.round(CLOCK.x * bg.w - w / 2) + "px";
       el.style.bottom = Math.round(MASCOT.ground * bg.h) - 1 + "px";
     }
     function tick() {
-      var d = new Date(), text = L.dateText(d), night = sceneAt(d).time === "night";
-      if (text + night === shown) return;
-      shown = text + night;
-      var a = L.clockHands(d);
-      $("clock-hour").setAttribute("transform", "rotate(" + a.hour + " 15 22)");
-      $("clock-minute").setAttribute("transform", "rotate(" + a.minute + " 15 22)");
+      var d = new Date(), text = L.dateText(d), night = sceneAt(d).time === "night", el = current();
+      if (style + text + night === shown) return;
+      shown = style + text + night;
+      if (style === "pocket") {
+        var a = L.clockHands(d);
+        $("clock-hour").setAttribute("transform", "rotate(" + a.hour + " 15 22)");
+        $("clock-minute").setAttribute("transform", "rotate(" + a.minute + " 15 22)");
+      } else {
+        desk.querySelector("[data-digits]").innerHTML = DESK[style].digits(L.clockDigits(d));
+      }
       el.setAttribute("aria-label", "지금 시각 " + text);
       el.classList.toggle("night", night);
+    }
+    // 모양 바꾸기. 탁상시계는 몸통을 한 번 그려 두고 숫자만 분마다 바꾼다.
+    function setStyle(name) {
+      name = L.clockStyleOf(name);
+      if (name !== "pocket" && !DESK[name]) name = "pocket";
+      if (name === style) return;
+      style = name;
+      pocket.hidden = style !== "pocket";
+      desk.hidden = style === "pocket";
+      if (style !== "pocket") {
+        var s = DESK[style];
+        desk.className = "desk-clock desk-" + style;
+        desk.style.width = s.w + "px";
+        desk.style.height = s.h + "px";
+        desk.innerHTML = '<svg viewBox="0 0 ' + s.w + " " + s.h + '" aria-hidden="true">' + s.body + "</svg>";
+      } else {
+        desk.innerHTML = "";
+      }
+      place();
+      shown = "";
+      tick();
     }
     if (window.ResizeObserver) new ResizeObserver(place).observe($("stage"));
     window.addEventListener("resize", place);
@@ -534,7 +562,7 @@
     setInterval(tick, 5000);
     place();
     tick();
-    return { tick: tick, refresh: function () { shown = ""; tick(); } };
+    return { tick: tick, setStyle: setStyle, refresh: function () { shown = ""; tick(); } };
   })();
 
   // --- 앱(Swift)이 evaluateJavaScript로 부르는 제어
@@ -561,6 +589,8 @@
       clock.refresh();
       stageArt.draw(performance.now(), true);
     },
+    // 시계 모양: "pocket"(회중시계), "flip"·"radio"·"wood"(탁상시계). 모르는 값은 회중시계.
+    setClockStyle: function (name) { clock.setStyle(name); },
     devicePixelRatio: function () { return window.devicePixelRatio; }
   };
 

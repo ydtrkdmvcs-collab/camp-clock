@@ -41,3 +41,26 @@ test("장면 고정: 올바른 값만 받아들인다", () => {
 test("시계 툴팁 날짜: 월 일 (요일) 시:분", () => {
   assert.equal(logic.dateText(new Date(2026, 10, 29, 7, 5)), "11월 29일 (일) 07:05");
 });
+
+test("시계 모양: 회중시계와 탁상시계 셋(플립·라디오·나무), 모르는 값은 회중시계", () => {
+  assert.deepEqual(logic.CLOCK_STYLES, ["pocket", "flip", "radio", "wood"]);
+  assert.deepEqual(logic.CLOCK_STYLES.map(logic.clockStyleOf), logic.CLOCK_STYLES);
+  assert.equal(logic.clockStyleOf("cuckoo"), "pocket");
+  assert.equal(logic.clockStyleOf(null), "pocket");
+});
+
+test("탁상시계 숫자: 24시간 두 자리 시·분, 초는 보지 않는다", () => {
+  const times = [[0, 0, 0], [7, 5, 59], [12, 30, 0], [23, 59, 59]];
+  assert.deepEqual(
+    times.map(([h, m, s]) => logic.clockDigits(new Date(2026, 0, 1, h, m, s))),
+    [{ hour: "00", minute: "00" }, { hour: "07", minute: "05" }, { hour: "12", minute: "30" }, { hour: "23", minute: "59" }]
+  );
+});
+
+test("7세그먼트: 숫자마다 켜지는 획(a 위·b 오른쪽 위·c 오른쪽 아래·d 아래·e 왼쪽 아래·f 왼쪽 위·g 가운데)", () => {
+  assert.deepEqual(
+    "0123456789".split("").map(logic.sevenSegments),
+    ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"]
+  );
+  assert.equal(logic.sevenSegments("x"), "");
+});

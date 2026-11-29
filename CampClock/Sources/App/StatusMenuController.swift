@@ -57,6 +57,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
         scenery.submenu = sceneries
         menu.addItem(scenery)
+        menu.addItem(clockMenu())
 
         let state = login.menuState
         let launch = item(String(localized: "Launch at Login"), #selector(toggleLaunchAtLogin))
@@ -104,6 +105,42 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     @objc private func chooseSize(_ sender: NSMenuItem) {
         guard let scale = sender.representedObject as? CGFloat else { return }
         stage.setScale(scale)
+    }
+
+    /// 시계 모양: 회중시계, 그 아래 탁상시계 제목과 탁상시계 셋
+    private func clockMenu() -> NSMenuItem {
+        let root = NSMenuItem(title: String(localized: "Clock"), action: nil, keyEquivalent: "")
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for style in StageClockStyle.allCases {
+            if style == .flip {
+                menu.addItem(.separator())
+                let header = NSMenuItem(title: String(localized: "Desk Clock"), action: nil, keyEquivalent: "")
+                header.isEnabled = false
+                menu.addItem(header)
+            }
+            let choice = item(Self.title(for: style), #selector(chooseClockStyle(_:)))
+            choice.representedObject = style.rawValue
+            choice.state = stage.clockStyle == style ? .on : .off
+            choice.indentationLevel = style.isDesk ? 1 : 0
+            menu.addItem(choice)
+        }
+        root.submenu = menu
+        return root
+    }
+
+    @objc private func chooseClockStyle(_ sender: NSMenuItem) {
+        guard let style = (sender.representedObject as? String).flatMap(StageClockStyle.init(rawValue:)) else { return }
+        stage.clockStyle = style
+    }
+
+    private static func title(for style: StageClockStyle) -> String {
+        switch style {
+        case .pocket: String(localized: "Pocket Watch")
+        case .flip: String(localized: "Flip")
+        case .radio: String(localized: "Radio LCD")
+        case .wood: String(localized: "Wood LED")
+        }
     }
 
     @objc private func chooseScenery(_ sender: NSMenuItem) {

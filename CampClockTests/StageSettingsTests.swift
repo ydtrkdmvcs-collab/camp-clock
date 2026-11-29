@@ -75,3 +75,48 @@ struct SceneryChoiceTests {
         #expect(source.contains(#"var SEASONS = ["spring", "summer", "autumn", "winter"];"#))
     }
 }
+
+
+@Suite("시계 모양")
+struct ClockStyleTests {
+    func makeSettings() -> (StageSettings, UserDefaults) {
+        let name = "CampClockTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        return (StageSettings(defaults: defaults), defaults)
+    }
+
+    @Test("처음에는 회중시계")
+    func pocketByDefault() {
+        #expect(makeSettings().0.clockStyle == .pocket)
+    }
+
+    @Test("고른 시계는 다시 실행해도 남는다")
+    func persists() {
+        let (settings, defaults) = makeSettings()
+        settings.clockStyle = .radio
+        #expect(StageSettings(defaults: defaults).clockStyle == .radio)
+        settings.clockStyle = .pocket
+        #expect(StageSettings(defaults: defaults).clockStyle == .pocket)
+    }
+
+    @Test("모르는 값이 저장돼 있으면 회중시계로 본다")
+    func unknownValue() {
+        let (settings, defaults) = makeSettings()
+        defaults.set("cuckoo", forKey: "clockStyle")
+        #expect(settings.clockStyle == .pocket)
+    }
+
+    @Test("회중시계 하나와 탁상시계 셋, 탁상시계만 탁상시계로 묶인다")
+    func deskStyles() {
+        #expect(StageClockStyle.allCases == [.pocket, .flip, .radio, .wood])
+        #expect(StageClockStyle.allCases.filter(\.isDesk) == [.flip, .radio, .wood])
+    }
+
+    @Test("시계 이름은 무대 코드(stage-logic.js)와 같다")
+    func matchesStageLogic() throws {
+        #expect(StageClockStyle.allCases.map(\.rawValue) == ["pocket", "flip", "radio", "wood"])
+        let url = try #require(Bundle(for: StageSettings.self).url(forResource: "stage-logic", withExtension: "js", subdirectory: "stage"))
+        let source = try String(contentsOf: url, encoding: .utf8)
+        #expect(source.contains(#"var CLOCK_STYLES = ["pocket", "flip", "radio", "wood"];"#))
+    }
+}

@@ -6,6 +6,17 @@ enum StageSeason: String, CaseIterable, Sendable {
     case spring, summer, autumn, winter
 }
 
+
+/// 무대에 세울 시계 모양. 이름은 무대 코드(stage-logic.js의 CLOCK_STYLES)와 같아야 한다.
+enum StageClockStyle: String, CaseIterable, Sendable {
+    /// 회중시계(기본)
+    case pocket
+    /// 탁상시계: 플립, 라디오 LCD, 나무 LED
+    case flip, radio, wood
+
+    var isDesk: Bool { self != .pocket }
+}
+
 /// 사용자 설정. 모두 UserDefaults에 둔다.
 final class StageSettings {
     private enum Key {
@@ -14,6 +25,7 @@ final class StageSettings {
         static let frame = "windowFrame"
         static let didAttemptLogin = "didAttemptLoginRegistration"
         static let scenery = "scenery"
+        static let clockStyle = "clockStyle"
     }
 
     private let defaults: UserDefaults
@@ -47,6 +59,12 @@ final class StageSettings {
     var scenery: StageSeason? {
         get { defaults.string(forKey: Key.scenery).flatMap(StageSeason.init(rawValue:)) }
         set { defaults.set(newValue?.rawValue, forKey: Key.scenery) }
+    }
+
+    /// 시계 모양. 처음과 모르는 값은 회중시계
+    var clockStyle: StageClockStyle {
+        get { defaults.string(forKey: Key.clockStyle).flatMap(StageClockStyle.init(rawValue:)) ?? .pocket }
+        set { defaults.set(newValue.rawValue, forKey: Key.clockStyle) }
     }
 
     /// 로그인 시 시작을 처음 한 번 켜 봤는지. 사용자가 끈 뒤에는 다시 켜지 않는다.

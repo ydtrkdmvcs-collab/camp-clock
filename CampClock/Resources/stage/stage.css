@@ -5,7 +5,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1b2438; }
 .stage-art { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: 100%; }
 
-/* 시계: 텐트 왼쪽 땅에 선 회중시계. 문자판이 곧 바탕이라 시간대·계절이 바뀌어도 읽힌다.
+/* 시계: 텐트 왼쪽 땅에 선 회중시계(기본) 또는 탁상시계. 문자판이 곧 바탕이라 시간대·계절이 바뀌어도 읽힌다.
    자리와 땅 높이는 풍경 크기를 따라 JS가 정하고, 다솜은 시계 앞을 지나간다.
    밤에는 풍경처럼 어두워지되 바늘·눈금은 야광으로 빛난다 */
 .stage-clock {
@@ -41,6 +41,65 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
   transition: stop-color 2.5s, fill 2.5s, stroke 2.5s;
 }
 @media (prefers-reduced-motion: reduce) { .stage-clock * { transition: none; } }
+
+/* 탁상시계(desk-clocks.js): 회중시계 자리에 서는 전자시계 셋. 밤에는 풍경처럼 어두워지고 숫자만 빛난다 */
+.desk-clock { position: absolute; left: 4px; bottom: 4px; }
+.desk-clock svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.desk-clock .ground { fill: rgba(20, 12, 4, .3); }
+.desk-clock .b-hi { stop-color: var(--b-hi); }
+.desk-clock .b-lo { stop-color: var(--b-lo); }
+.desk-clock .body { fill: url(#desk-body); stroke: var(--rim); stroke-width: 1; }
+.desk-clock .foot { fill: var(--rim); }
+.desk-clock .shine { fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 1; stroke-linecap: round; }
+.desk-clock.night .shine { stroke: rgba(255, 255, 255, .2); }
+.desk-clock .seg { fill: none; stroke-linecap: round; }
+.desk-clock stop, .desk-clock .body, .desk-clock .foot, .desk-clock .card, .desk-clock .num, .desk-clock .lcd,
+.desk-clock .seg, .desk-clock .dot, .desk-clock .handle, .desk-clock .handle-edge, .desk-clock .knob, .desk-clock .hole {
+  transition: stop-color 2.5s, fill 2.5s, stroke 2.5s;
+}
+@media (prefers-reduced-motion: reduce) { .desk-clock * { transition: none; } }
+
+/* 플립 */
+.desk-flip { --b-hi: #fff4dc; --b-lo: #e8cf9c; --rim: #6b4524; --c-hi: #4a3f39; --c-mid: #3a302b; --c-lo: #2c2420; --c-lo2: #241d1a; --num: #fff7e6; }
+.desk-flip.night { --b-hi: #8f7f63; --b-lo: #6e5d43; --rim: #3a2614; --c-hi: #262b3c; --c-mid: #1f2333; --c-lo: #1a1d2b; --c-lo2: #151824; --num: #ffe3a6; }
+.desk-flip .c-hi { stop-color: var(--c-hi); }
+.desk-flip .c-mid { stop-color: var(--c-mid); }
+.desk-flip .c-lo { stop-color: var(--c-lo); }
+.desk-flip .c-lo2 { stop-color: var(--c-lo2); }
+.desk-flip .card { fill: url(#desk-card); stroke: rgba(0, 0, 0, .35); stroke-width: .5; }
+.desk-flip .num { fill: var(--num); font: 700 9.6px/1 ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+  text-anchor: middle; letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
+.desk-flip .split { stroke: rgba(0, 0, 0, .6); stroke-width: .6; }
+.desk-flip .hinge { fill: var(--rim); }
+.desk-flip.night .lit { filter: url(#desk-glow); }
+
+/* 라디오 LCD */
+.desk-radio { --b-hi: #8fae5e; --b-lo: #5d7a3a; --rim: #2c3a1a; --k-hi: #ffe39a; --k-lo: #9a6420;
+  --lcd: #cdd8ae; --lcd-edge: #3b4a24; --ink: #232d16; --ghost: rgba(35, 45, 22, .1); }
+.desk-radio.night { --b-hi: #4f6236; --b-lo: #34421f; --rim: #182010; --k-hi: #c9a865; --k-lo: #5c4220;
+  --lcd: #8ef0d2; --lcd-edge: #2c5a4c; --ink: #0c3a30; --ghost: rgba(12, 58, 48, .1); }
+.desk-radio .handle-edge { fill: none; stroke: var(--rim); stroke-width: 2.6; stroke-linecap: round; }
+.desk-radio .handle { fill: none; stroke: var(--b-lo); stroke-width: 1.2; stroke-linecap: round; }
+.desk-radio .lcd { fill: var(--lcd); stroke: var(--lcd-edge); stroke-width: .7; }
+.desk-radio.night .lcd { filter: url(#desk-soft); }
+.desk-radio .seg.on { stroke: var(--ink); stroke-width: 1.15; }
+.desk-radio .seg.off { stroke: var(--ghost); stroke-width: 1.15; }
+.desk-radio .dot { fill: var(--ink); }
+.desk-radio .k-hi { stop-color: var(--k-hi); }
+.desk-radio .k-lo { stop-color: var(--k-lo); }
+.desk-radio .knob { fill: url(#desk-knob); stroke: var(--rim); stroke-width: .7; }
+.desk-radio .knob-mark { stroke: var(--rim); stroke-width: .7; stroke-linecap: round; }
+.desk-radio .hole { fill: var(--rim); }
+
+/* 나무 LED */
+.desk-wood { --b-hi: #8a5a32; --b-lo: #5e3a1d; --rim: #3a2210; --led: #fff0d4; --grain: rgba(40, 20, 6, .28); }
+.desk-wood.night { --b-hi: #4e3622; --b-lo: #352314; --rim: #1e120a; --led: #ffb45c; --grain: rgba(0, 0, 0, .3); }
+.desk-wood .grain { fill: none; stroke: var(--grain); stroke-width: .5; stroke-linecap: round; }
+.desk-wood .top { fill: none; stroke: rgba(255, 220, 170, .35); stroke-width: .7; stroke-linecap: round; }
+.desk-wood.night .top { stroke: rgba(255, 200, 140, .12); }
+.desk-wood .seg.on { stroke: var(--led); stroke-width: 1.25; }
+.desk-wood .dot { fill: var(--led); }
+.desk-wood .led { filter: url(#desk-glow); }
 
 /* 다솜: 시트(칸 192px, 기준의 6배)를 부드럽게 줄여 그린다 */
 .mascot {

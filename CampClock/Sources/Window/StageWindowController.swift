@@ -71,6 +71,16 @@ final class StageWindowController: NSObject, WKNavigationDelegate {
         set { settings.scenery = newValue; applyScene() }
     }
 
+    /// 시계 모양(회중시계 또는 탁상시계 셋)
+    var clockStyle: StageClockStyle {
+        get { settings.clockStyle }
+        set { settings.clockStyle = newValue; applyClockStyle() }
+    }
+
+    private func applyClockStyle() {
+        evaluate("stage.setClockStyle('\(settings.clockStyle.rawValue)')")
+    }
+
     /// Debug 장면 미리보기. 둘 다 nil이면 미리보기를 끝내고 풍경 선택으로 돌아간다.
     func preview(time: String?, season: String?) {
         previewScene = time == nil && season == nil ? nil : (time, season)
@@ -246,6 +256,7 @@ final class StageWindowController: NSObject, WKNavigationDelegate {
             if let time = UserDefaults.standard.string(forKey: "debugPreviewTime") { previewScene = (time, nil) }
             #endif
             applyScene()
+            applyClockStyle()
             lastPaused = nil
             updateGate { _ in }
             NSAnimationContext.runAnimationGroup { context in

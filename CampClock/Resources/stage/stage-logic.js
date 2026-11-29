@@ -2,6 +2,10 @@
 (function (root) {
   var TIMES = ["morning", "afternoon", "dusk", "night"];
   var SEASONS = ["spring", "summer", "autumn", "winter"];
+  // 시계 모양: 회중시계, 탁상시계(플립·라디오 LCD·나무 LED)
+  var CLOCK_STYLES = ["pocket", "flip", "radio", "wood"];
+  // 7세그먼트 획: a 위, b 오른쪽 위, c 오른쪽 아래, d 아래, e 왼쪽 아래, f 왼쪽 위, g 가운데
+  var SEGMENTS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
 
   // 시간대: 아침 06–11시, 오후 11–17시, 저녁 17–19시, 밤 19–06시 (이 Mac의 시계)
   function timeOfDay(d) {
@@ -27,13 +31,23 @@
     return { hour: (d.getHours() % 12) * 30 + m / 2, minute: m * 6 };
   }
 
+  function clockStyleOf(name) { return CLOCK_STYLES.indexOf(name) >= 0 ? name : "pocket"; }
+
+  // 탁상시계 숫자: 24시간 두 자리 시·분
+  function clockDigits(d) {
+    return { hour: String(d.getHours()).padStart(2, "0"), minute: String(d.getMinutes()).padStart(2, "0") };
+  }
+
+  function sevenSegments(digit) { return /^[0-9]$/.test(digit) ? SEGMENTS[+digit] : ""; }
+
   function dateText(d) {
     return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + "일월화수목금토".charAt(d.getDay()) + ") "
       + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
 
-  var api = { TIMES: TIMES, SEASONS: SEASONS, timeOfDay: timeOfDay, seasonOf: seasonOf,
-    sceneAt: sceneAt, clockHands: clockHands, dateText: dateText };
+  var api = { TIMES: TIMES, SEASONS: SEASONS, CLOCK_STYLES: CLOCK_STYLES, timeOfDay: timeOfDay, seasonOf: seasonOf,
+    sceneAt: sceneAt, clockHands: clockHands, clockStyleOf: clockStyleOf, clockDigits: clockDigits,
+    sevenSegments: sevenSegments, dateText: dateText };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.StageLogic = api;
 })(this);
