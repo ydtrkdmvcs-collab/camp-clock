@@ -1,0 +1,12 @@
+Square app icon artwork for a macOS menu-bar utility called Camp Clock: a cozy pixel-art camping scene that tells the time.
+
+Match the pixel-art style, palette and mood of the attached reference stage image (16-bit style, crisp chunky pixels, warm dusk light).
+
+Composition (full-bleed square, the whole canvas is painted edge to edge, NO rounded corners, NO border, NO frame, NO margins, NO drop shadow):
+- Hero subject: a large golden brass pocket watch, centered slightly left, occupying about 55% of the canvas width. Cream white dial, simple red dot at 12, small tick dots, two dark hands showing about 10:10. Brass bow ring on top. The watch must read clearly as a clock even at 32x32 pixels.
+- Behind and to the right of the watch: a small tan canvas tent and a glowing campfire with orange flames, casting warm light on the watch.
+- A small cream-and-tan corgi-like puppy with big upright ears and a green scarf, sitting beside the campfire at the lower right, looking at the viewer. Keep it smaller than the watch.
+- Background: dusk sky gradient from deep indigo at the top to pink-orange near the horizon, a few autumn trees (red, orange, gold) and dark green pine silhouettes, distant mountain silhouette, a couple of stars.
+- Ground: grassy dirt strip along the bottom.
+
+Keep the silhouette bold and simple, strong contrast between the bright watch face and the darker dusk background. No text, no letters, no numbers, no logos, no watermark.

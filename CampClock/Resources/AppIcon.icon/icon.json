@@ -1,0 +1,23 @@
+{
+  "groups" : [
+    {
+      "name" : "Camp",
+      "layers" : [
+        {
+          "name" : "Artwork",
+          "image-name" : "Artwork.png",
+          "glass" : false
+        }
+      ],
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

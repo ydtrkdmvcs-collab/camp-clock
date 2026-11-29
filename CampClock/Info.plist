@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sparkle 자동 업데이트: 가장 최근 GitHub Release에 올린 appcast.xml을 하루에 한 번 확인한다 -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/ydtrkdmvcs-collab/camp-clock/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>zD/YRn8BHcIQMMnSMUl2VB/wF/wvHEqdR7Dy0mfmtaI=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<!-- Sandbox 앱은 설치 실행 XPC 서비스가 필요하다. 다운로드는 network.client 권한으로 앱이 직접 한다 -->
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+</dict>
+</plist>

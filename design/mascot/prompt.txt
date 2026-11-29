@@ -1,0 +1,8 @@
+Redraw the attached sprite sheet of the same small cream-and-tan puppy (big upright tan ears, green scarf, dark outline) as a smooth, clean, high-resolution 2D cartoon illustration — NOT pixel art. Use smooth curved outlines (dark brown, even line weight), smooth anti-aliased edges, soft simple shading, no square pixels, no jagged stair-step edges, no dithering.
+
+Keep everything else identical to the reference:
+- Exactly the same 13 poses, in exactly the same grid cells and order (5 per row, three rows, last row has 3 poses), each pose the same size, facing the same direction (right), with paws at the same height in its cell.
+- Same character design and colors: cream body, tan ears and patches, black nose and eye, green scarf.
+- Poses: 4 walking frames, 2 standing/breathing frames, sitting, sleeping curled up with closed eyes, 2 sitting frames waving one front paw, mid-jump, 2 sitting frames warming paws with eyes closed.
+
+Background: the same solid flat pure cyan (#00FFFF, RGB 0,255,255) filling the whole canvas evenly, no gradient, no shadows, no glow around the puppy. Do not use cyan anywhere on the puppy. No text, no grid lines, no frames.
