@@ -47,6 +47,17 @@
   // ground는 덤불 밑동 높이(풍경 위에서부터 비율): 앞줄은 풀밭 앞 가장자리, 뒷줄은 조금 안쪽에 작게.
   var FLOWERS = window.STAGE_FLOWERS || {};
   var FLOWER_FIELD = { from: 0.35, to: 0.97, ground: 0.915, backGround: 0.885, backScale: 0.75 };
+  // 겨울 풍경(297×48 기준)에서 눈 덮인 침엽수 세 그루의 꼭대기와 가지 폭에 맞춘다.
+  var WINTER_FIRS = [
+    { x: 7, y: 1.9, scale: 1.13, starY: 1.25 },
+    { x: 58.2, y: 4.5, scale: .82, starY: -.6 },
+    { x: 208.4, y: 8.8, scale: 1, starY: -.6 }
+  ];
+  var GARLANDS = [
+    { span: 3.1, leftY: 6.5, rightY: 5.5, sag: 1.4, bulbs: 3 },
+    { span: 5.9, leftY: 12.6, rightY: 11, sag: 2.1, bulbs: 4 },
+    { span: 9, leftY: 19.3, rightY: 17.8, sag: 2.9, bulbs: 6 }
+  ];
 
   // 앱이 정하는 값: 캔버스 해상도 배율(화면 배율 × 확대 배율), 장면 고정(풍경 선택·Debug 미리보기)
   var pixelRatio = null, force = {};
@@ -243,6 +254,66 @@
     }
     // 계절 효과·하늘·불은 모두 매끈한 곡선으로 그린다(깍두기 없이). 좌표를 픽셀에 맞춰 반올림하지 않는다.
     var TAU = Math.PI * 2;
+    var treeStar = new Path2D("M0 -2.25 L.62 -.73 L2.22 -.63 L.98 .41 L1.36 2 L0 1.12 L-1.36 2 L-.98 .41 L-2.22 -.63 L-.62 -.73 Z");
+    // 전구의 밝은 심과 색유리, 그 둘레의 빛 번짐을 한 번 만들어 돌려 쓴다.
+    var bulbPaints = ["#ffbf46", "#ff625c", "#54dcc4", "#ffa64f"].map(function (color) {
+      var rgb = hexRgb(color), paint = ctx.createRadialGradient(0, 0, 0, 0, 0, 2);
+      paint.addColorStop(0, "#fff6ce");
+      paint.addColorStop(.15, "#fff1c6");
+      paint.addColorStop(.34, color);
+      paint.addColorStop(.43, color);
+      paint.addColorStop(.45, rgba(rgb, .45));
+      paint.addColorStop(1, rgba(rgb, 0));
+      return paint;
+    });
+
+    function drawTreeLights(t, opacity, bg) {
+      var scale = bg.h / 48, calm = still();
+      ctx.save();
+      ctx.translate(0, bg.y);
+      ctx.scale(scale, scale);
+      WINTER_FIRS.forEach(function (tree, treeIndex) {
+        ctx.save();
+        ctx.translate(tree.x, tree.y);
+        ctx.scale(tree.scale, tree.scale);
+        GARLANDS.forEach(function (row, rowIndex) {
+          var midY = (row.leftY + row.rightY) / 2;
+          ctx.globalAlpha = opacity;
+          ctx.strokeStyle = "rgba(104,78,41,.82)";
+          ctx.lineWidth = .32;
+          ctx.beginPath();
+          ctx.moveTo(-row.span, row.leftY);
+          ctx.quadraticCurveTo(0, midY + 2 * row.sag, row.span, row.rightY);
+          ctx.stroke();
+          for (var i = 0; i < row.bulbs; i++) {
+            var u = (i + .25) / (row.bulbs - .5);
+            var x = (2 * u - 1) * row.span;
+            var y = row.leftY + (row.rightY - row.leftY) * u + 4 * row.sag * u * (1 - u);
+            var index = i + 3 * rowIndex + treeIndex;
+            var brightness = calm ? .87 : .73 + .27 * Math.sin(t * (1.7 + index % 3 * .3) + index * 2.4);
+            ctx.save();
+            ctx.translate(x, y + .25);
+            ctx.globalAlpha = opacity * brightness;
+            ctx.fillStyle = bulbPaints[index % bulbPaints.length];
+            ctx.beginPath(); ctx.arc(0, 0, 2, 0, TAU); ctx.fill();
+            ctx.restore();
+          }
+        });
+        ctx.translate(0, tree.starY);
+        ctx.globalAlpha = opacity;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = .55;
+        ctx.strokeStyle = "#996022";
+        ctx.stroke(treeStar);
+        ctx.fillStyle = "#ffd163";
+        ctx.fill(treeStar);
+        ctx.fillStyle = "#fff1ab";
+        ctx.beginPath(); ctx.moveTo(0, -2.1); ctx.lineTo(.62, -.73); ctx.lineTo(0, .15); ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
     function drawEffect(g, q, t, tint) {
       if (q.k === "streak") {  // 여름 낮 바람: 흐르는 가는 곡선
         var white = tint("#ffffff"), grad = g.createLinearGradient(q.x, 0, q.x + q.len, 0);
@@ -388,6 +459,8 @@
       lctx.globalCompositeOperation = "source-over";
       ctx.drawImage(layer, 0, 0, W, H);
 
+      var winter = weight("season", "winter", p);
+      if (winter > 0 && image("winter")) drawTreeLights(t, winter, bg);
       if (full && !still()) updateEffects(dt);
       else parts = [];
       var tint = effectTint(shade, light);
