@@ -1,7 +1,7 @@
 # Camp Clock
 
 바탕화면 캠핑장 시계(macOS 메뉴 막대 앱). 용어는 `GLOSSARY.md`, 구조 결정은 `docs/adr/`.
-플랜: Obsidian `1-프로젝트/camp-clock-app/Camp Clock 구현 플랜.md`(저장소 주인의 컴퓨터에만 있다).
+플랜은 planbase의 `camp-clock` 프로젝트에 있다(개요 `Camp Clock 구현 플랜`). planbase 도구(`pb_*`)로 읽는다. 도구가 없으면 찾지 않고 저장소의 코드와 문서로 일한다.
 
 ## Privacy
 - 개인 식별 정보 금지: 운영자의 실명, 개인 GitHub 계정명, Mac 사용자 이름, 개인 이메일을 코드·문서·테스트 예시·커밋 작성자에 쓰지 않는다. 경로는 `~/…`, `{VAULT}/…`, `{CODE_ROOT}/…`로 쓰고, 예시 계정은 `demo-user`처럼 중립 이름을 쓴다. Git 작성자는 이 저장소에 설정된 `ydtrkdmvcs-collab`(noreply 이메일)을 그대로 쓴다.
