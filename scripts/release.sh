@@ -5,7 +5,7 @@
 #       scripts/release.sh --no-publish    (공증·staple까지, GitHub Release는 만들지 않음)
 #       scripts/release.sh --no-notarize   (DMG까지만, 로컬 확인용. 커밋 안 된 변경도 허용)
 # 새 버전은 project.yml의 MARKETING_VERSION·CURRENT_PROJECT_VERSION을 올리고 release-notes/<버전>.md를 쓴 뒤 실행한다.
-# 절차 원본: Obsidian 1-프로젝트/binbuzz-app/launch-guide/08-Developer ID 직접 배포 가이드.md
+# 절차 원본: planbase `binbuzz`의 `BinBuzz Developer ID 직접 배포 가이드` (document 1889)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
